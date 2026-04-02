@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ChemSpark ⚗️ — Fun Chemistry for Curious Minds</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a24;
+    --accent1: #00f5c4;
+    --accent2: #ff4ecb;
+    --accent3: #ffe14d;
+    --accent4: #4e8bff;
+    --text: #f0f0f8;
+    --muted: #888899;
+    --border: #2a2a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(0,245,196,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(255,78,203,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 60% 30%, rgba(78,139,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.15; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent1);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .logo span { color: var(--accent2); }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-family: 'Space Mono', monospace;
+    transition: color 0.2s;
+    font-weight: 700;
+  }
+  .nav-links a:hover { color: var(--accent1); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    overflow: hidden;
+  }
+  .hero-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    background: rgba(0,245,196,0.1);
+    color: var(--accent1);
+    border: 1px solid rgba(0,245,196,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(3rem, 10vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -2px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 .line2 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--accent2);
+  }
+  .hero h1 .line3 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent3), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.6;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.85rem 2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent1);
+    color: #000;
+  }
+  .btn-primary:hover { background: #00ffce; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,196,0.3); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); transform: translateY(-2px); }
+
+  /* Molecule SVG decoration */
+  .molecule-deco {
+    position: absolute;
+    opacity: 0.07;
+    animation: spinSlow 30s linear infinite;
+  }
+  .molecule-deco.left { left: -80px; top: 20%; width: 300px; }
+  .molecule-deco.right { right: -80px; bottom: 15%; width: 260px; }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent1), transparent);
+    animation: scrollPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent1);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+  }
+  .section-desc {
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-size: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  /* FACTS GRID */
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .fact-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .fact-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top left, var(--card-glow, rgba(0,245,196,0.06)), transparent 70%);
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+  .fact-card:hover::before { opacity: 1; }
+  .fact-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-accent, var(--accent1));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .fact-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .fact-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    margin-bottom: 0.8rem;
+    display: inline-block;
+  }
+  .fact-card h3 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+  .fact-card p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  /* ELEMENT SPOTLIGHT */
+  .spotlight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  .element-card-big {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .element-card-big::after {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(circle, rgba(255,225,77,0.05) 0%, transparent 60%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  .element-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+    margin-bottom: 0.5rem;
+  }
+  .element-symbol {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 8rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent3), #ff9500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    z-index: 1;
+  }
+  .element-name-big {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.8rem;
+    margin-top: 0.5rem;
+  }
+  .element-props {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .prop-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+  }
+  .prop-row:hover { border-color: var(--accent3); }
+  .prop-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .prop-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+  .prop-val {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  /* EXPERIMENTS SECTION */
+  .exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .exp-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .exp-item:hover {
+    border-color: var(--accent4);
+    transform: translateX(6px);
+    box-shadow: -4px 0 0 var(--accent4);
+  }
+  .exp-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 2.5rem;
+    color: var(--border);
+    line-height: 1;
+  }
+  .exp-item:hover .exp-num { color: var(--accent4); }
+  .exp-info h4 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+  .exp-info p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .exp-diff {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    border: 1px solid;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .diff-easy { color: var(--accent1); border-color: rgba(0,245,196,0.3); background: rgba(0,245,196,0.07); }
+  .diff-medium { color: var(--accent3); border-color: rgba(255,225,77,0.3); background: rgba(255,225,77,0.07); }
+  .diff-hard { color: var(--accent2); border-color: rgba(255,78,203,0.3); background: rgba(255,78,203,0.07); }
+
+  /* QUIZ SECTION */
+  .quiz-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .quiz-q {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .quiz-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-family: 'Space Mono', monospace;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .quiz-opt:hover { border-color: var(--accent4); color: var(--accent4); background: rgba(78,139,255,0.07); }
+  .quiz-opt.correct { border-color: var(--accent1); background: rgba(0,245,196,0.1); color: var(--accent1); }
+  .quiz-opt.wrong { border-color: var(--accent2); background: rgba(255,78,203,0.08); color: var(--accent2); }
+  .quiz-feedback {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    min-height: 2rem;
+    color: var(--muted);
+  }
+  .quiz-next {
+    margin-top: 1rem;
+    display: none;
+  }
+  .quiz-next.show { display: block; }
+  .quiz-score {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .score-num { color: var(--accent1); font-size: 1.1rem; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 2rem;
+    color: var(--accent1);
+    margin-bottom: 0.5rem;
+  }
+  footer p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .spotlight-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    section { padding: 3.5rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">Chem<span>Spark</span> ⚗️</div>
+  <ul class="nav-links">
+    <li><a href="#facts">Facts</a></li>
+    <li><a href="#element">Element</a></li>
+    <li><a href="#experiments">Experiments</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <!-- Molecule decorations -->
+  <svg class="molecule-deco left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="30" fill="white"/>
+    <circle cx="30" cy="50" r="20" fill="white"/>
+    <circle cx="170" cy="50" r="20" fill="white"/>
+    <circle cx="30" cy="150" r="20" fill="white"/>
+    <circle cx="170" cy="150" r="20" fill="white"/>
+    <line x1="100" y1="100" x2="30" y2="50" stroke="white" stroke-width="4"/>
+    <line x1="100" y1="100" x2="170" y2="50" stroke="white" stroke-width="4"/>
+    <line x1="100" y1="100" x2="30" y2="150" stroke="white" stroke-width="4"/>
+    <line x1="100" y1="100" x2="170" y2="150" stroke="white" stroke-width="4"/>
+  </svg>
+  <svg class="molecule-deco right" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="40" r="18" fill="white"/>
+    <circle cx="160" cy="130" r="18" fill="white"/>
+    <circle cx="40" cy="130" r="18" fill="white"/>
+    <line x1="100" y1="40" x2="160" y2="130" stroke="white" stroke-width="4"/>
+    <line x1="160" y1="130" x2="40" y2="130" stroke="white" stroke-width="4"/>
+    <line x1="40" y1="130" x2="100" y2="40" stroke="white" stroke-width="4"/>
+  </svg>
+
+  <div class="hero-badge">⚗️ Science is never boring here</div>
+  <h1>
+    Chemistry
+    <span class="line2">is</span>
+    <span class="line3">Magic.</span>
+  </h1>
+  <p class="hero-sub">Dive into wild facts, cool experiments, and mind-bending science — no lab coat required.</p>
+  <div class="hero-cta">
+    <a href="#facts" class="btn btn-primary">Explore Facts</a>
+    <a href="#experiments" class="btn btn-outline">Try Experiments</a>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<hr class="divider"/>
+
+<!-- Facts Section -->
+<section id="facts">
+  <div class="section-label">// Did You Know?</div>
+  <h2 class="section-title">Mind-Blowing<br>Chemistry Facts</h2>
+  <p class="section-desc">Reality is weirder than fiction when it comes to chemistry. Here are some facts that'll make your brain fizz.</p>
+
+  <div class="facts-grid">
+    <div class="fact-card" style="--card-accent: #00f5c4; --card-glow: rgba(0,245,196,0.08);">
+      <span class="fact-icon">💎</span>
+      <span class="fact-tag" style="background:rgba(0,245,196,0.1);color:#00f5c4;">Carbon</span>
+      <h3>Diamonds & Pencils Are Cousins</h3>
+      <p>Both diamonds and graphite (pencil lead) are made entirely of carbon atoms — just arranged differently. One is the hardest natural substance, the other smears on paper.</p>
+    </div>
+    <div class="fact-card" style="--card-accent: #ff4ecb; --card-glow: rgba(255,78,203,0.07);">
+      <span class="fact-icon">🌊</span>
+      <span class="fact-tag" style="background:rgba(255,78,203,0.1);color:#ff4ecb;">Water</span>
+      <h3>Hot Water Freezes Faster</h3>
+      <p>The Mpemba effect: under the right conditions, hot water can freeze faster than cold water. Scientists still debate exactly why this happens!</p>
+    </div>
+    <div class="fact-card" style="--card-accent: #ffe14d; --card-glow: rgba(255,225,77,0.07);">
+      <span class="fact-icon">🔥</span>
+      <span class="fact-tag" style="background:rgba(255,225,77,0.1);color:#ffe14d;">Plasma</span>
+      <h3>Fire Isn't a Solid, Liquid, or Gas</h3>
+      <p>Fire is actually plasma — the fourth state of matter. It's a mixture of excited particles emitting light and heat as chemical reactions happen.</p>
+    </div>
+    <div class="fact-card" style="--card-accent: #4e8bff; --card-glow: rgba(78,139,255,0.07);">
+      <span class="fact-icon">🧪</span>
+      <span class="fact-tag" style="background:rgba(78,139,255,0.1);color:#4e8bff;">Elements</span>
+      <h3>You're Made of Stardust</h3>
+      <p>Every atom heavier than hydrogen and helium in your body was forged inside a dying star billions of years ago. You are literally made of stardust.</p>
+    </div>
+    <div class="fact-card" style="--card-accent: #00f5c4; --card-glow: rgba(0,245,196,0.08);">
+      <span class="fact-icon">🫧</span>
+      <span class="fact-tag" style="background:rgba(0,245,196,0.1);color:#00f5c4;">Reactions</span>
+      <h3>Oxygen Is Actually Explosive</h3>
+      <p>Pure oxygen doesn't burn itself — but it makes everything else burn much faster and more violently. That's why oxygen-rich environments are extremely fire-hazardous.</p>
+    </div>
+    <div class="fact-card" style="--card-accent: #ff4ecb; --card-glow: rgba(255,78,203,0.07);">
+      <span class="fact-icon">🌡️</span>
+      <span class="fact-tag" style="background:rgba(255,78,203,0.1);color:#ff4ecb;">Temperature</span>
+      <h3>Absolute Zero Is Truly Cold</h3>
+      <p>At −273.15°C (absolute zero), all molecular motion stops. It's the coldest anything can ever get — and scientists have gotten within a billionth of a degree from it.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- Element Spotlight -->
+<section id="element">
+  <div class="section-label">// Element Spotlight</div>
+  <h2 class="section-title">Gold — Au</h2>
+  <p class="section-desc">One of humanity's most treasured elements. Let's look at what makes gold so extraordinary.</p>
+  <div class="spotlight-grid">
+    <div class="element-card-big">
+      <div class="element-number">79</div>
+      <div class="element-symbol">Au</div>
+      <div class="element-name-big">Gold</div>
+    </div>
+    <div class="element-props">
+      <div class="prop-row">
+        <div class="prop-dot"></div>
+        <div>
+          <div class="prop-label">Why "Au"?</div>
+          <div class="prop-val">From the Latin word <em>Aurum</em>, meaning "shining dawn." The Romans treasured it as a symbol of light and immortality.</div>
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="prop-dot"></div>
+        <div>
+          <div class="prop-label">Super Malleable</div>
+          <div class="prop-val">One gram of gold can be beaten into a sheet 1 square metre in size. It can also be drawn into a wire 80km long!</div>
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="prop-dot"></div>
+        <div>
+          <div class="prop-label">Doesn't React</div>
+          <div class="prop-val">Gold is chemically inert — it doesn't rust, corrode, or tarnish. That's why ancient gold artefacts look as shiny as the day they were made.</div>
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="prop-dot"></div>
+        <div>
+          <div class="prop-label">Edible!</div>
+          <div class="prop-val">Gold leaf (E175) is approved as a food additive. It passes right through your digestive system completely unchanged — because it's so unreactive.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- Experiments -->
+<section id="experiments">
+  <div class="section-label">// Try At Home</div>
+  <h2 class="section-title">Cool Experiments</h2>
+  <p class="section-desc">Science you can actually do! All safe, all fascinating, most with stuff you already have at home.</p>
+  <div class="exp-list">
+    <div class="exp-item">
+      <div class="exp-num">01</div>
+      <div class="exp-info">
+        <h4>Baking Soda Volcano</h4>
+        <p>Mix baking soda (NaHCO₃) and vinegar (acetic acid) to produce a dramatic CO₂ fizzing eruption — a classic acid-base reaction.</p>
+      </div>
+      <span class="exp-diff diff-easy">Easy</span>
+    </div>
+    <div class="exp-item">
+      <div class="exp-num">02</div>
+      <div class="exp-info">
+        <h4>Elephant Toothpaste</h4>
+        <p>Hydrogen peroxide + yeast creates a rapid decomposition reaction that produces a giant foam snake. It gets warm — that's exothermic chemistry in action!</p>
+      </div>
+      <span class="exp-diff diff-medium">Medium</span>
+    </div>
+    <div class="exp-item">
+      <div class="exp-num">03</div>
+      <div class="exp-info">
+        <h4>Red Cabbage pH Indicator</h4>
+        <p>Boil red cabbage to extract anthocyanin pigments. The juice changes colour dramatically with acids and bases — a natural pH indicator.</p>
+      </div>
+      <span class="exp-diff diff-easy">Easy</span>
+    </div>
+    <div class="exp-item">
+      <div class="exp-num">04</div>
+      <div class="exp-info">
+        <h4>Non-Newtonian Fluid (Oobleck)</h4>
+        <p>Mix cornstarch and water to create a substance that acts like a solid under pressure but flows like liquid when relaxed. It defies normal fluid behaviour!</p>
+      </div>
+      <span class="exp-diff diff-easy">Easy</span>
+    </div>
+    <div class="exp-item">
+      <div class="exp-num">05</div>
+      <div class="exp-info">
+        <h4>Crystal Growing (Alum)</h4>
+        <p>Dissolve alum in hot water, let it cool slowly and watch beautiful geometric crystals grow over days. Crystallisation in real time.</p>
+      </div>
+      <span class="exp-diff diff-medium">Medium</span>
+    </div>
+    <div class="exp-item">
+      <div class="exp-num">06</div>
+      <div class="exp-info">
+        <h4>Flame Test Colours</h4>
+        <p>Different metal salts burn in different colours: copper = green, sodium = yellow, potassium = violet. A beautiful display of atomic emission spectra.</p>
+      </div>
+      <span class="exp-diff diff-hard">Advanced</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- Quiz -->
+<section id="quiz">
+  <div class="section-label">// Test Yourself</div>
+  <h2 class="section-title" style="margin-bottom:2.5rem;">Chemistry Quiz</h2>
+
+  <div class="quiz-box">
+    <div class="quiz-score">Score: <span class="score-num" id="scoreNum">0</span> / <span id="totalNum">0</span></div>
+    <div class="quiz-q" id="quizQ">Loading question...</div>
+    <div class="quiz-sub" id="quizSub">Click an answer below</div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="btn btn-primary quiz-next" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">ChemSpark ⚗️</div>
+  <p>Making chemistry fun for curious minds everywhere.</p>
+</footer>
+
+<script>
+// Particles
+const pc = document.getElementById('particles');
+const colors = ['#00f5c4','#ff4ecb','#ffe14d','#4e8bff'];
+for(let i=0;i<25;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*8+3;
+  p.style.cssText=`
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${Math.random()*18+10}s;
+    animation-delay:${Math.random()*15}s;
+  `;
+  pc.appendChild(p);
+}
+
+// Quiz
+const questions=[
+  {
+    q:"What is the chemical formula for water?",
+    sub:"A classic — but do you really know it?",
+    opts:["H₂O","HO₂","H₃O","OH₂"],
+    ans:0,
+    exp:"Water is H₂O — two hydrogen atoms bonded to one oxygen atom."
+  },
+  {
+    q:"Which element is the most abundant in the Earth's crust?",
+    sub:"It's not what most people think...",
+    opts:["Iron","Carbon","Oxygen","Silicon"],
+    ans:2,
+    exp:"Oxygen makes up about 46% of Earth's crust by mass — mostly locked in minerals and rocks."
+  },
+  {
+    q:"What do you call a substance that speeds up a chemical reaction without being consumed?",
+    sub:"This one's used everywhere — from cars to biology.",
+    opts:["Inhibitor","Catalyst","Reagent","Solvent"],
+    ans:1,
+    exp:"A catalyst speeds up reactions without being used up — enzymes in your body are biological catalysts!"
+  },
+  {
+    q:"What is the pH of pure water at 25°C?",
+    sub:"Hint: it's the middle of the scale.",
+    opts:["5","14","7","0"],
+    ans:2,
+    exp:"Pure water has a pH of exactly 7 — perfectly neutral, neither acidic nor basic."
+  },
+  {
+    q:"Which gas do plants absorb during photosynthesis?",
+    sub:"It's what we breathe out!",
+    opts:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"],
+    ans:2,
+    exp:"Plants absorb CO₂ and release O₂ during photosynthesis — the opposite of what we do when we breathe!"
+  },
+  {
+    q:"What is the symbol for Gold on the periodic table?",
+    sub:"You might have spotted it earlier on this page...",
+    opts:["Go","Gd","Ag","Au"],
+    ans:3,
+    exp:"Gold is Au, from the Latin word Aurum meaning shining dawn."
+  },
+  {
+    q:"What type of bond involves sharing electrons?",
+    sub:"Chemistry's way of making things stick together.",
+    opts:["Ionic bond","Covalent bond","Metallic bond","Hydrogen bond"],
+    ans:1,
+    exp:"Covalent bonds form when atoms share electrons — like in H₂O, CO₂, and most organic molecules."
+  }
+];
+
+let current=0, score=0, answered=false;
+
+function renderQuestion(){
+  const q=questions[current];
+  document.getElementById('quizQ').textContent=q.q;
+  document.getElementById('quizSub').textContent=q.sub;
+  document.getElementById('quizFeedback').textContent='';
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('scoreNum').textContent=score;
+  document.getElementById('totalNum').textContent=current;
+  answered=false;
+
+  const optsEl=document.getElementById('quizOptions');
+  optsEl.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-opt';
+    btn.textContent=o;
+    btn.onclick=()=>answer(i);
+    optsEl.appendChild(btn);
+  });
+}
+
+function answer(i){
+  if(answered)return;
+  answered=true;
+  const q=questions[current];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts[q.ans].classList.add('correct');
+  if(i!==q.ans){
+    opts[i].classList.add('wrong');
+    document.getElementById('quizFeedback').textContent='Not quite! '+q.exp;
+    document.getElementById('quizFeedback').style.color='#ff4ecb';
+  } else {
+    score++;
+    document.getElementById('scoreNum').textContent=score;
+    document.getElementById('quizFeedback').textContent='✓ Correct! '+q.exp;
+    document.getElementById('quizFeedback').style.color='#00f5c4';
+  }
+  document.getElementById('totalNum').textContent=current+1;
+  if(current<questions.length-1){
+    document.getElementById('nextBtn').classList.add('show');
+  } else {
+    document.getElementById('nextBtn').textContent='🎉 See Results';
+    document.getElementById('nextBtn').classList.add('show');
+    document.getElementById('nextBtn').onclick=showResults;
+  }
+}
+
+function nextQuestion(){
+  current++;
+  renderQuestion();
+}
+
+function showResults(){
+  const pct=Math.round((score/questions.length)*100);
+  let msg=pct>=80?"🎉 Chemistry genius!"  :pct>=50?"👍 Solid effort!"  :"Keep exploring, curious mind!";
+  document.querySelector('.quiz-box').innerHTML=`
+    <div style="text-align:center;padding:1rem 0">
+      <div style="font-size:4rem;margin-bottom:1rem">${pct>=80?'🏆':pct>=50?'⚗️':'🔬'}</div>
+      <div class="quiz-q" style="font-size:2rem;margin-bottom:0.5rem">${score}/${questions.length}</div>
+      <div style="font-family:'Space Mono',monospace;color:var(--accent1);font-size:1rem;margin-bottom:0.5rem">${pct}% correct</div>
+      <div style="color:var(--muted);margin-bottom:2rem;font-size:1rem">${msg}</div>
+      <button class="btn btn-primary" onclick="restartQuiz()">Try Again →</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){
+  current=0; score=0;
+  document.querySelector('.quiz-box').innerHTML=`
+    <div class="quiz-score">Score: <span class="score-num" id="scoreNum">0</span> / <span id="totalNum">0</span></div>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-sub" id="quizSub"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="btn btn-primary quiz-next" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  `;
+  renderQuestion();
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
